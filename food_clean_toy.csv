@@ -1,0 +1,7 @@
+Country,Food_category,Consumption,Co2_emission,Total_CO2,CaloriesPerYear,ProteinToCalorieRatio,FatToCalorieRatio
+Nepal,Dairy,50.3,2.1,105.63,NA,NA,NA
+Nepal,Dairy,48.7,2.1,102.27000000000001,NA,NA,NA
+India,Vegetable,80.1,0.4,32.04,NA,NA,NA
+India,Meat,60.2,6.2,373.24,NA,NA,NA
+Usa,Fast Food,120.5,3.5,421.75,NA,NA,NA
+France,Dairy,95,2,190,NA,NA,NA

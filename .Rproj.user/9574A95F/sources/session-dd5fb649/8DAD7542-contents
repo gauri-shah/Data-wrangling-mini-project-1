@@ -1,0 +1,279 @@
+install.packages("tidyverse")
+library(tidyverse)
+data(iris)
+data(mtcars)
+
+head(iris)
+head(mtcars)
+glimpse(iris)
+glimpse(mtcars)
+
+iris %>% 
+  select(Sepal.Length, Sepal.Width, Species) %>% 
+  filter(Species == "setosa") %>% 
+  filter(Sepal.Length >5, Sepal.Width <5) %>% 
+  mutate(Sepal.Area = Sepal.Length*Sepal.Width)
+
+#Lesson 2: group_by, summarize, arrange
+mtcars %>% 
+  group_by(cyl) %>%
+  summarize(
+    avg_mpg = mean(mpg),
+    sd_hp = sd(hp),
+    count = n()
+  )
+
+mtcars %>% 
+  group_by(cyl, gear) %>% 
+  summarise(
+    avg_mpg = mean(mpg),
+    count = n()
+  ) %>% 
+arrange(cyl, desc(gear))
+
+#Lesson 3: pivot_longer() and pivot_wider()
+library(tidyverse)
+weather <- tibble(
+  Day = c("Mon", "Tue", "Wed"),
+  Temp_Morning = c(20, 22, 21),
+  Temp_Evening = c(25, 27, 26)
+)
+view(weather)
+
+weather_long <- weather %>% 
+  pivot_longer(
+    cols = c(Temp_Morning, Temp_Evening),
+    names_to = "Temperature",
+    values_to = "Value"
+  )
+weather_long
+
+weather_wide <- weather_long %>% 
+  pivot_wider(
+    names_from = "Temperature",
+    values_from = "Value"
+  )
+weather_wide
+
+students <- tibble(
+  Name = c("Asha", "Sita", "Ram"),
+  Test1 = c(80, 90, 85),
+  Test2 = c(88, 94, 87),
+  Test3 = c(84, 92, 89)
+)
+students
+
+students_long <- students %>% 
+  pivot_longer(
+    cols = c(Test1, Test2, Test3),
+    names_to = "Test_Number",
+    values_to = "Score"
+  )
+students_long
+
+students_wide <- students_long %>% 
+  pivot_wider(
+    names_from = "Test_Number",
+    values_from = "Score"
+  )
+students_wide
+
+#Lesson 4: Joining Datasets with dplyr
+#Think Like...	Meaning
+#“Left join = keep my data safe.”	keeps all rows from your main dataset
+#“Inner join = perfect match only.”	intersection
+#“Full join = everyone’s invited.”	union
+#“Semi join = show me who matches.”	filter by match
+#“Anti join = show me who’s missing.”	filter by no match
+library(tidyverse)
+
+# Student Scores
+scores <- tibble(
+  Name = c("Asha", "Sita", "Ram", "Kiran"),
+  Score = c(88, 92, 85, 90)
+)
+
+# Student Cities
+cities <- tibble(
+  Name = c("Asha", "Sita", "Ram", "Mina"),
+  City = c("Kathmandu", "Pokhara", "Biratnagar", "Lalitpur")
+)
+inner_join(scores, cities, by = "Name")
+left_join(scores, cities, by = "Name")
+right_join(scores, cities, by = "Name")
+full_join(scores, cities, by = "Name")
+semi_join(scores, cities, by = "Name")
+anti_join(scores, cities, by = "Name")
+
+
+gene_expr <- tibble(
+  Gene = c("G1", "G2", "G3", "G4"),
+  Expression = c(10.5, 7.2, 5.8, 9.1)
+)
+
+gene_info <- tibble(
+  Gene = c("G1", "G2", "G3", "G5"),
+  Function = c("metabolism", "cell cycle", "immune response", "repair")
+)
+inner_join(gene_expr, gene_info, by = "Gene")
+anti_join(gene_expr, gene_info, by = "Gene" )
+full_join(gene_expr, gene_info, by = "Gene")
+
+#Lesson 5 : End-to-End Wrangling Challenge
+library(tidyverse)
+gapminder <- gapminder::gapminder
+glimpse(gapminder)
+view(gapminder)
+gapminder_clean <- gapminder %>%
+  mutate(
+    country = str_trim(country),
+    country = str_to_title(country)
+  ) %>% 
+  filter(year >1970)
+glimpse(gapminder_clean)
+view(gapminder_clean)
+
+gapminder_new <- gapminder_clean %>% 
+  mutate(
+    TotalGDP = gdpPercap*pop,
+    GDPinBillions = TotalGDP/1e9
+  )
+glimpse(gapminder_new)
+
+gapminder_1 <- gapminder_new %>% 
+  group_by(continent) %>% 
+  summarise(
+    AveragelifeExp = mean(lifeExp, na.rm = TRUE),
+    AveragegdpPercap = mean(gdpPercap, na.rm = TRUE),
+    Totalpop = sum(pop, na.rm = TRUE)
+  ) %>% 
+  arrange(desc(AveragelifeExp))
+gapminder_1
+
+gapminder_HLE <- gapminder%>%
+  filter(year > 1970 & year < 2007) %>% 
+  group_by(country) %>% 
+  summarise(
+    Averagelife = mean(lifeExp, na.rm = TRUE)
+  ) %>% 
+  arrange(desc(Averagelife)) %>% 
+  slice_head(n = 3)
+
+view(gapminder_HLE)
+
+gapminder_long <- gapminder %>%
+  pivot_longer(
+    cols = c(gdpPercap, lifeExp),
+    names_to = "metric",
+    values_to = "value"
+  )
+view(gapminder_long)
+
+#MINI PROJECT: Toy food dataset + full wrangling pipeline
+library(tidyverse)
+
+#1 Create local sample dataset
+library(tidyverse)
+
+# Small realistic sample you can run offline
+food <- tibble(
+  Country = c("Nepal ", "Nepal", "India", "India", "USA", "USA", "France"),
+  Food_category = c("Dairy", "Dairy", "Vegetable", "Meat", "Fast Food", "Fast Food", "Dairy"),
+  Consumption = c(50.3, 48.7, 80.1, 60.2, 120.5, NA, 95.0),   # kg/year
+  Co2_emission = c(2.1, 2.1, 0.4, 6.2, 3.5, 3.5, 2.0)         # kg CO2 per kg food
+)
+
+glimpse(food)
+
+#Clean and Standardize
+food_clean <- food %>% 
+  mutate(
+    Country = Country %>% str_trim() %>% str_to_title(),
+    Food_category = Food_category %>% str_trim() %>% str_to_title()
+  ) %>% 
+  drop_na() #remove rows with any NA (as asked)
+glimpse(food_clean)
+
+#Add derived columns
+food_clean <- food_clean %>% 
+  mutate(
+    Total_CO2 = Consumption * Co2_emission,
+    CaloriesPerYear = NA_real_, #kg co2 per person per year
+    ProteinToCalorieRatio = NA_real_, #placeholder if you don't have kcal
+    FatToCalorieRatio = NA_real_ #placeholder
+     )
+#(we don't have calories/protein in this toy; placeholders show where to add)
+glimpse(food_clean)
+#If you have calories/protein columns in a real file, replace placeholders with real formulas:
+#CaloriesPerYear = avg_kcal_per_person * 365
+#ProteinToCalorieRatio = avg_protein_g_per_day / avg_kcal_per_person
+
+#Summarize by category or country
+summary_by_category <- food_clean %>% 
+  group_by(Food_category) %>% 
+  summarise(
+    mean_consumption = mean(Consumption, na.rm = TRUE),
+    mean_co2_per_kg = mean(Co2_emission, na.rm = TRUE),
+    total_co2 = sum(Total_CO2, na.rm = TRUE),
+    n = n()
+  ) %>% 
+  arrange(desc(mean_consumption))
+
+summary_by_category
+
+#Top 5 countries by Consumption 
+top_countries <- food_clean %>% 
+  group_by(Country) %>% 
+  summarise(avg_consumption = mean(Consumption, na.rm = TRUE)) %>% 
+  arrange(desc(avg_consumption)) %>% 
+  slice_head(n = 5)
+top_countries
+
+#Pivot nutrients for plotting (if you had multiple nutrient columns)
+food_long <- food_clean %>% 
+  pivot_longer(
+    cols = c(Consumption, Co2_emission, Total_CO2),
+    names_to = "Metric",
+    values_to = "Value"
+  )
+food_long %>% head(12)
+
+cat("\n--- LONG FORMAT (first 20 rows) ---\n")
+print(head(food_long, 20))
+glimpse(food_long)
+
+# 7) Quick plot (bar) — optional, will pop up a plot window
+library(ggplot2)
+ggplot(food_long %>% filter(Metric == "Consumption"),
+       aes(x = Country, y = Value, fill = Country)) +
+  geom_col(show.legend = FALSE) +
+  labs(title = "Consumption (kg/year) by Country — Toy Data",
+       y = "Consumption (kg/year)") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+# 8) Save cleaned data locally so you can upload it later if needed
+write_csv(food_clean, file = "food_clean_toy.csv")
+cat("\nSaved cleaned toy dataset to 'food_clean_toy.csv' in working directory.\n")
+
+# 1️⃣ Go to your folder
+cd "C:/Users/Gauri/Downloads/R studio/Practise/"
+
+# 2️⃣ Initialise a Git repository
+git init
+
+# 3️⃣ Add all files to Git tracking
+git add .
+
+# 4️⃣ Commit your work
+git commit -m "Initial commit — Data Wrangling Mini Project 1"
+
+# 5️⃣ Link your GitHub repository (make sure you created it first at https://github.com/new)
+git remote add origin https://github.com/gauri-shah/Data-wrangling-mini-project-1.git
+
+# 6️⃣ Name your main branch
+git branch -M main
+
+# 7️⃣ Push everything to GitHub 🎉
+git push -u origin main
+
